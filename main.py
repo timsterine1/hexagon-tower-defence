@@ -4,6 +4,7 @@ import math
 from hex_grid import calculate_hexagon_coordinates
 from hex_grid import TILE_LENGTH
 from hex_grid import get_exact_tile_pos
+from hex_grid import create_surrounding_tile_list
 pygame.init()
 pygame.font.init()
 pygame.display.set_caption("Hexagon Tower Defence")
@@ -29,8 +30,10 @@ FPS = 120
 clock = pygame.time.Clock()
 game_running = True
 
-Tiles = [[0,0],[2,2],[4,4],[1,1],[1,-1],[-1,1],[-1,-1],[2,0],[0,2],[-2,0],[0,-2],[3,1],[1,3],[-1,-3],[-2,-2],[1,-3],[2,-2],[-1,3]]
+Tiles_open = [[0,0],[1,1]]
+Tiles_Surrounding =  create_surrounding_tile_list(Tiles_open)
 
+has_placed = False
 while game_running:
     screen.fill(WHITE)
     for event in pygame.event.get():
@@ -38,12 +41,17 @@ while game_running:
             game_running = False
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             game_running = False
-    for i in Tiles:
+    for i in Tiles_open:
         pygame.draw.polygon(screen, BLACK, calculate_hexagon_coordinates(SCREEN_MID_X + (i[0]*1.5*TILE_LENGTH),SCREEN_MID_Y + (i[1]* math.sqrt((TILE_LENGTH**2)-(0.5 * TILE_LENGTH)**2))),2)
         text_surface = MAIN_FONT.render(f"{i[0]},{i[1]}", True, BLACK)
-        text_rect = text_surface.get_rect(center=(SCREEN_MID_X + (i[0]*150),SCREEN_MID_Y + (i[1]* math.sqrt((TILE_LENGTH**2)-(0.5 * TILE_LENGTH)**2))))
+        text_rect = text_surface.get_rect(center=(SCREEN_MID_X + (i[0]*1.5*TILE_LENGTH),SCREEN_MID_Y + (i[1]* math.sqrt((TILE_LENGTH**2)-(0.5 * TILE_LENGTH)**2))))
         screen.blit(text_surface, text_rect)
-    print(get_exact_tile_pos(Tiles,SCREEN_MID_X,SCREEN_MID_Y,pygame.mouse.get_pos()))
+    if pygame.mouse.get_pressed()[0]:
+        pass
+    if has_placed == False:
+        pygame.draw.polygon(screen, RED, calculate_hexagon_coordinates(pygame.mouse.get_pos()[0],pygame.mouse.get_pos()[1]),2)
+
+    
     pygame.display.flip()
     clock.tick(FPS)
 
