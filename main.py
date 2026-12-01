@@ -5,6 +5,7 @@ from hex_grid import calculate_hexagon_coordinates
 from hex_grid import TILE_LENGTH
 from hex_grid import get_exact_tile_pos
 from hex_grid import create_surrounding_tile_list
+from hex_grid import tile_to_pixel
 pygame.init()
 pygame.font.init()
 pygame.display.set_caption("Hexagon Tower Defence")
@@ -48,8 +49,14 @@ while game_running:
         screen.blit(text_surface, text_rect)
     if pygame.mouse.get_pressed()[0]:
         pass
-    if has_placed == False:
-        pygame.draw.polygon(screen, RED, calculate_hexagon_coordinates(pygame.mouse.get_pos()[0],pygame.mouse.get_pos()[1]),2)
+    
+    # wenn meine masu auf ein tile ist das in sourunfing tiles ist soll diese position an de rich bin dort gemalt werden 
+    temp = get_exact_tile_pos(Tiles_Surrounding, SCREEN_MID_X, SCREEN_MID_Y, pygame.mouse.get_pos())
+    if temp != None and temp in Tiles_Surrounding:
+        pos = tile_to_pixel(temp[0],temp[1],SCREEN_MID_X,SCREEN_MID_Y)
+        pygame.draw.polygon(screen, RED, calculate_hexagon_coordinates(pos[0],pos[1]),2)
+    
+        
 
     
     pygame.display.flip()

@@ -52,3 +52,5 @@ def create_surrounding_tile_list(open_tile_list: list)-> list:
                         surrounding_tile_list.append(temp)
     return surrounding_tile_list
 
+def tile_to_pixel(tilex,tiley,Screen_mid_x,Screen_mid_y)->tuple[float, float]:
+    return tilex * TILE_LENGTH * 1.5 + Screen_mid_x, tiley * TILE_LENGTH * math.sqrt(3) * 0.5 + Screen_mid_y
