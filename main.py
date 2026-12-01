@@ -55,9 +55,9 @@ while game_running:
     if temp != None and temp in Tiles_Surrounding:
         pos = tile_to_pixel(temp[0],temp[1],SCREEN_MID_X,SCREEN_MID_Y)
         pygame.draw.polygon(screen, RED, calculate_hexagon_coordinates(pos[0],pos[1]),2)
-    
-        
-
+        if pygame.mouse.get_pressed()[0]:
+            Tiles_open.append(temp)
+            Tiles_Surrounding =  create_surrounding_tile_list(Tiles_open)
     
     pygame.display.flip()
     clock.tick(FPS)
