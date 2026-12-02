@@ -11,5 +11,5 @@ Game_speed = 1
 Zoom = 1
 game_running = True
 
-Tiles_open = [[0,0],[1,1]]
-Tiles_Surrounding =  create_surrounding_tile_list(Tiles_open)
+Tiles_Open = [[0,0],[1,1]]
+Tiles_Surrounding =  create_surrounding_tile_list(Tiles_Open)
