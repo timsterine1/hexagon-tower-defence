@@ -1,0 +1,15 @@
+
+from hex_grid import create_surrounding_tile_list
+
+Lives = 100
+Money = 1000
+Stones = 0
+Wood = 0
+
+Elapsed_time = 0
+Game_speed = 1
+Zoom = 1
+game_running = True
+
+Tiles_open = [[0,0],[1,1]]
+Tiles_Surrounding =  create_surrounding_tile_list(Tiles_open)

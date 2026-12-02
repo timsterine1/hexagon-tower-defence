@@ -1,6 +1,6 @@
 import math
 
-TILE_LENGTH = 100
+TILE_LENGTH = 90
 
 def calculate_hexagon_coordinates(x_pos: float, y_pos: float)-> list:
     coordinates = [] #x,y
