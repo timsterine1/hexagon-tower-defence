@@ -36,21 +36,23 @@ while gs.game_running:
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             gs.game_running = False
         if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
-            if gs.Money >= 100:
+            if gs.Money >= 100 and not Tile_bought:
                 Tile_bought = True
                 gs.Money -= 100
         if Tile_bought and event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
             Tile_bought = False
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_r:
-            gs.Tiles_open = [[0,0],[1,1]]
-            gs.Tiles_Surrounding =  create_surrounding_tile_list(gs.Tiles_open)
+            gs.Money += 100
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_r: # reset game
+            gs.Tiles_Open = [[0,0],[1,1]]
+            gs.Tiles_Surrounding =  create_surrounding_tile_list(gs.Tiles_Open)
             gs.Money = 1000
             Tile_bought = False
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_m:
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_m: # Add money
             gs.Money += 1000
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_t:
-            Tile_bought = True
-            gs.Money -= 1000
+        if Tile_bought and event.type == pygame.KEYDOWN and event.key == pygame.K_BACKSPACE:
+            Tile_bought = False
+            gs.Money += 100
+        
 
     text_surface = MAIN_FONT.render(f"money: {gs.Money}", True, BLACK)
     screen.blit(text_surface, (10, 10))
