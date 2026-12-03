@@ -1,16 +1,19 @@
 import math
 
-TILE_LENGTH = 90
+TILE_LENGTH = 90 
 
-def calculate_hexagon_coordinates(x_pos: float, y_pos: float)-> list:
+
+
+def calculate_hexagon_coordinates(x_pos: float, y_pos: float , zoom: float)-> list:
     coordinates = [] #x,y
+    Tile_Lenghth = TILE_LENGTH * zoom
     mouse_x = x_pos
     mouse_y = y_pos
-    First_Layer_Left    =   mouse_x - (0.5 *TILE_LENGTH) , mouse_y + math.sqrt((TILE_LENGTH**2)-(0.5 * TILE_LENGTH)**2)
-    First_Layer_Right   =   mouse_x + (0.5 *TILE_LENGTH),First_Layer_Left[1]
-    Second_Layer_Left   =   mouse_x - TILE_LENGTH,mouse_y
-    Second_Layer_Right  =   mouse_x + TILE_LENGTH,mouse_y
-    Last_Layer_Left     =   First_Layer_Left[0],mouse_y - math.sqrt((TILE_LENGTH**2)-(0.5 * TILE_LENGTH)**2)
+    First_Layer_Left    =   mouse_x - (0.5 *Tile_Lenghth) , mouse_y + math.sqrt((Tile_Lenghth**2)-(0.5 * Tile_Lenghth)**2)
+    First_Layer_Right   =   mouse_x + (0.5 *Tile_Lenghth),First_Layer_Left[1]
+    Second_Layer_Left   =   mouse_x - Tile_Lenghth,mouse_y
+    Second_Layer_Right  =   mouse_x + Tile_Lenghth,mouse_y
+    Last_Layer_Left     =   First_Layer_Left[0],mouse_y - math.sqrt((Tile_Lenghth**2)-(0.5 * Tile_Lenghth)**2)
     Last_Layer_Right    =   First_Layer_Right[0],Last_Layer_Left[1]
     
     temp = [First_Layer_Left,First_Layer_Right,
@@ -20,21 +23,22 @@ def calculate_hexagon_coordinates(x_pos: float, y_pos: float)-> list:
         coordinates.append(i)
     return coordinates
 
-def get_exact_tile_pos(tiles: list, midx: int ,midy: int ,mouse_pos: tuple[int,int])->list[int,int] | None:
+def get_exact_tile_pos(tiles: list, midx: int ,midy: int ,mouse_pos: tuple[int,int], zoom: float)->list[int,int] | None:
     mouse_x = mouse_pos[0]
     mouse_y = mouse_pos[1]
+    Tile_Lenghth = TILE_LENGTH * zoom
     smalest_tile_distance = 99999
     smalest_tile = None
     for tile in tiles:
-        tile_x = tile[0]*TILE_LENGTH * 1.5 + midx
-        tile_y = tile[1]*TILE_LENGTH * math.sqrt(3)*0.5 + midy 
+        tile_x = tile[0]*Tile_Lenghth * 1.5 + midx
+        tile_y = tile[1]*Tile_Lenghth * math.sqrt(3)*0.5 + midy 
         distance_x = (mouse_x - tile_x)**2
         distance_y = (mouse_y - tile_y)**2
         whole_distance = math.sqrt(distance_x + distance_y)
         if whole_distance < smalest_tile_distance:
             smalest_tile_distance = whole_distance
             smalest_tile = tile
-    if smalest_tile_distance < TILE_LENGTH:
+    if smalest_tile_distance < Tile_Lenghth:
         return smalest_tile
 
 def create_surrounding_tile_list(open_tile_list: list)-> list:
@@ -52,5 +56,6 @@ def create_surrounding_tile_list(open_tile_list: list)-> list:
                         surrounding_tile_list.append(temp)
     return surrounding_tile_list
 
-def tile_to_pixel(tilex,tiley,Screen_mid_x,Screen_mid_y)->tuple[float, float]:
-    return tilex * TILE_LENGTH * 1.5 + Screen_mid_x, tiley * TILE_LENGTH * math.sqrt(3) * 0.5 + Screen_mid_y
+def tile_to_pixel(tilex,tiley,Screen_mid_x,Screen_mid_y, zoom: float)->tuple[float, float]:
+    Tile_Lenghth = TILE_LENGTH * zoom
+    return tilex * Tile_Lenghth * 1.5 + Screen_mid_x, tiley * Tile_Lenghth * math.sqrt(3) * 0.5 + Screen_mid_y
