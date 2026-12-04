@@ -30,6 +30,7 @@ FPS = 120
 clock = pygame.time.Clock()
 
 Tile_bought = False
+dragging = False
 while gs.game_running:
     screen.fill(WHITE)
     for event in pygame.event.get():                                                                    # Basic Keyboard and mouse Functions
@@ -69,7 +70,15 @@ while gs.game_running:
             Tile_bought = False
             SCREEN_MID_X = START_SCREEN_MID_X
             SCREEN_MID_Y = START_SCREEN_MID_Y
-        
+        if event.type == pygame.MOUSEBUTTONDOWN:                                                        # Move with right click
+            if event.button == 3:               # right click
+                dragging = True
+                start_x = event.pos[0]          # current start point
+                start_y = event.pos[1]
+        elif event.type == pygame.MOUSEBUTTONUP:
+            if event.button == 3:
+                dragging = False
+
     keys = pygame.key.get_pressed()                                                                     # Move screen with arrow keys
     if keys[pygame.K_UP]:
         SCREEN_MID_Y += 5
@@ -79,21 +88,23 @@ while gs.game_running:
         SCREEN_MID_X += 5
     if keys[pygame.K_RIGHT]:
         SCREEN_MID_X -= 5
-        
 
-    text_surface = MAIN_FONT.render(f"money: {gs.Money}", True, BLACK)
-    screen.blit(text_surface, (10, 10))
+    if dragging == True:                                                                                # Move screen with right click
+        aktuelle_x = pygame.mouse.get_pos()[0]
+        aktuelle_y = pygame.mouse.get_pos()[1]
+        SCREEN_MID_X += aktuelle_x - start_x
+        SCREEN_MID_Y += aktuelle_y - start_y
+        start_x = aktuelle_x  # Start fuer den nachsten Durchlauf setzen weil es sonnst immer schneller wird
+        start_y = aktuelle_y
 
     # Draw open tiles
-    for i in gs.Tiles_Open:
+    for i in gs.Tiles_Open:                                                                            # printing the tile position on screen
         pos = tile_to_pixel(i[0],i[1],SCREEN_MID_X,SCREEN_MID_Y, gs.Zoom)
         pygame.draw.polygon(screen, BLACK, calculate_hexagon_coordinates(pos[0],pos[1],gs.Zoom),2)
         text_surface = MAIN_FONT.render(f"{i[0]},{i[1]}", True, BLACK)
         text_rect = text_surface.get_rect(center=(pos[0], pos[1]))
         screen.blit(text_surface, text_rect)
-    if pygame.mouse.get_pressed()[0]:
-        pass
-    
+
     # Tile Snapping
     if Tile_bought:
         temp = get_exact_tile_pos(gs.Tiles_Surrounding, SCREEN_MID_X, SCREEN_MID_Y, pygame.mouse.get_pos(), gs.Zoom)
@@ -109,9 +120,6 @@ while gs.game_running:
             if get_exact_tile_pos(gs.Tiles_Open, SCREEN_MID_X, SCREEN_MID_Y, pygame.mouse.get_pos(), gs.Zoom) == None:
                 pygame.draw.polygon(screen, GRAY, calculate_hexagon_coordinates(pygame.mouse.get_pos()[0],pygame.mouse.get_pos()[1],gs.Zoom),2)
                 
-               
-        
-    
     pygame.display.flip()
     clock.tick(FPS)
 
