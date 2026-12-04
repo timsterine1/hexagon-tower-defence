@@ -12,6 +12,8 @@ MAIN_FONT_SIZE = 20
 MAIN_FONT = pygame.font.SysFont("Arial", MAIN_FONT_SIZE)
 SCREEN_MID_X = screen.get_width() // 2
 SCREEN_MID_Y = screen.get_height() // 2
+START_SCREEN_MID_X = SCREEN_MID_X
+START_SCREEN_MID_Y = SCREEN_MID_Y
 
 WHITE = (255, 255, 255)
 BLACK = (0, 0, 0)
@@ -30,35 +32,53 @@ clock = pygame.time.Clock()
 Tile_bought = False
 while gs.game_running:
     screen.fill(WHITE)
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
+    for event in pygame.event.get():                                                                    # Basic Keyboard and mouse Functions
+        if event.type == pygame.QUIT:                                                                   # Quit game
             gs.game_running = False
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             gs.game_running = False
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:                                # Buy tile          
             if gs.Money >= 100 and not Tile_bought:
                 Tile_bought = True
                 gs.Money -= 100
-        if Tile_bought and event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
+        if Tile_bought and event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:               # Sell tile
             Tile_bought = False
             gs.Money += 100
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_r: # reset game
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_r:                                    # Reset game
             gs.Tiles_Open = [[0,0],[1,1]]
             gs.Tiles_Surrounding =  create_surrounding_tile_list(gs.Tiles_Open)
             gs.Money = 1000
+            gs.Zoom = 1
             Tile_bought = False
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_m: # Add money
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_m:                                    # Add money
             gs.Money += 1000
-        if Tile_bought and event.type == pygame.KEYDOWN and event.key == pygame.K_BACKSPACE:
+        if Tile_bought and event.type == pygame.KEYDOWN and event.key == pygame.K_BACKSPACE:            # Sell tile
             Tile_bought = False
             gs.Money += 100
-        if event.type == pygame.MOUSEWHEEL:
+        if event.type == pygame.MOUSEWHEEL:                                                             # Zoom in/out
             if event.y > 0:
                 gs.Zoom += 0.1
             else:
                 gs.Zoom -= 0.1
                 if gs.Zoom < 0.1:
                     gs.Zoom = 0.1
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_r:                                    # Reset game
+            gs.Tiles_Open = [[0,0],[1,1]]
+            gs.Tiles_Surrounding =  create_surrounding_tile_list(gs.Tiles_Open)
+            gs.Money = 1000
+            Tile_bought = False
+            SCREEN_MID_X = START_SCREEN_MID_X
+            SCREEN_MID_Y = START_SCREEN_MID_Y
+        
+    keys = pygame.key.get_pressed()                                                                     # Move screen with arrow keys
+    if keys[pygame.K_UP]:
+        SCREEN_MID_Y += 5
+    if keys[pygame.K_DOWN]:
+        SCREEN_MID_Y -= 5
+    if keys[pygame.K_LEFT]:
+        SCREEN_MID_X += 5
+    if keys[pygame.K_RIGHT]:
+        SCREEN_MID_X -= 5
         
 
     text_surface = MAIN_FONT.render(f"money: {gs.Money}", True, BLACK)
