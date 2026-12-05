@@ -47,11 +47,11 @@ def create_surrounding_tile_list(open_tile_list: list)-> list:
         for x in range(-1,2):
             for y in range(-2,3):
                 if (tile[0] + x) % 2 == 0 and (tile[1] + y) % 2 == 0:
-                    temp = [tile[0] + x, tile[1] + y]
+                    temp = (tile[0] + x, tile[1] + y)
                     if temp not in open_tile_list and temp not in surrounding_tile_list:
                         surrounding_tile_list.append(temp)
                 if (tile[0] + x) % 2 == 1 and (tile[1] + y) % 2 == 1:
-                    temp = [tile[0] + x, tile[1] + y]
+                    temp = (tile[0] + x, tile[1] + y)
                     if temp not in open_tile_list and temp not in surrounding_tile_list:
                         surrounding_tile_list.append(temp)
     return surrounding_tile_list

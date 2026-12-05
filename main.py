@@ -3,6 +3,7 @@ import sys
 import math
 from hex_grid import*
 import gamestate as gs
+import tiles as t
 pygame.init()
 pygame.font.init()
 pygame.display.set_caption("Hexagon Tower Defence")
@@ -28,10 +29,11 @@ GRAY = (130, 130, 130)
 FPS = 120
 
 clock = pygame.time.Clock()
-
+testTile = t.Tile("test",0)
+print(testTile.rotation, testTile.tile_type)
 Tile_bought = False
 dragging = False
-while gs.game_running:
+while gs.game_running:                                      
     screen.fill(WHITE)
     for event in pygame.event.get():                                                                    # Basic Keyboard and mouse Functions
         if event.type == pygame.QUIT:                                                                   # Quit game
@@ -113,13 +115,15 @@ while gs.game_running:
             pygame.draw.polygon(screen, RED, calculate_hexagon_coordinates(pos[0],pos[1],gs.Zoom),2)
             if pygame.mouse.get_pressed()[0] and Tile_bought:
                 pygame.draw.polygon(screen, GREEN, calculate_hexagon_coordinates(pos[0],pos[1],gs.Zoom),2)
-                gs.Tiles_Open.append(temp)
+                gs.Tiles_Open[temp]= t.Tile("path",0)
                 gs.Tiles_Surrounding =  create_surrounding_tile_list(gs.Tiles_Open)
                 Tile_bought = False
         else:
             if get_exact_tile_pos(gs.Tiles_Open, SCREEN_MID_X, SCREEN_MID_Y, pygame.mouse.get_pos(), gs.Zoom) == None:
                 pygame.draw.polygon(screen, GRAY, calculate_hexagon_coordinates(pygame.mouse.get_pos()[0],pygame.mouse.get_pos()[1],gs.Zoom),2)
-                
+
+    text_surface = MAIN_FONT.render(f"money: {gs.Money}", True, BLACK)
+    screen.blit(text_surface, (10, 10))
     pygame.display.flip()
     clock.tick(FPS)
 
