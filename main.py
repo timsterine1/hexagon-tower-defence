@@ -48,6 +48,7 @@ while gs.game_running:
                 tile_type = "path"
         if Tile_bought and event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:               # Sell tile
             Tile_bought = False
+            tile_type = "path"
             gs.Money += 100
         if event.type == pygame.KEYDOWN and event.key == pygame.K_r:                                    # Reset game
             gs.Tiles_Open = [[0,0],[1,1]]
@@ -115,6 +116,11 @@ while gs.game_running:
         pos = tile_to_pixel(i[0],i[1],SCREEN_MID_X,SCREEN_MID_Y, gs.Zoom)
         if gs.Tiles_Open[i].tile_type == "stone":
             pygame.draw.polygon(screen, BLUE, calculate_hexagon_coordinates(pos[0],pos[1],gs.Zoom),3)
+            all_poses = calculate_hexagon_coordinates(pos[0],pos[1],gs.Zoom)
+            for b in range(6):
+                if gs.Tiles_Open[i].open_sides[b] == True:
+                    marked_pos = all_poses[b],all_poses[(b+1)%6] # gleich noch vorher priuefen ob es in range ist und wenn nichty ist das dan am anfang
+                    pygame.draw.line(screen, YELLOW, marked_pos[0], marked_pos[1], 5)
         elif gs.Tiles_Open[i].tile_type == "grass":
             pygame.draw.polygon(screen, GREEN, calculate_hexagon_coordinates(pos[0],pos[1],gs.Zoom),3)
         elif gs.Tiles_Open[i].tile_type == "path":

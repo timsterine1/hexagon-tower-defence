@@ -16,9 +16,9 @@ def calculate_hexagon_coordinates(x_pos: float, y_pos: float , zoom: float)-> li
     Last_Layer_Left     =   First_Layer_Left[0],mouse_y - math.sqrt((Tile_Lenghth**2)-(0.5 * Tile_Lenghth)**2)
     Last_Layer_Right    =   First_Layer_Right[0],Last_Layer_Left[1]
     
-    temp = [First_Layer_Left,First_Layer_Right,
-            Second_Layer_Right,Last_Layer_Right,
-            Last_Layer_Left,Second_Layer_Left]
+    temp = [Last_Layer_Left,Last_Layer_Right,
+            Second_Layer_Right,First_Layer_Right,
+            First_Layer_Left,Second_Layer_Left] # sieht zwar kake aus aber muss das so machen weil es sonnst falsch rum waere oben waere unten
     for i in temp:
         coordinates.append(i)
     return coordinates
