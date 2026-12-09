@@ -2,7 +2,7 @@ class Tile:
     def __init__(self,tile_type,rotation,):
         self.tile_type = tile_type
         self.rotation = rotation
-        self.open_sides = [True,False,True,False,False,False] 
+        self.open_sides = [False,False,False,False,False,False] 
                     
     def switch_open_sides(self,rotation):
         for spin in range (rotation // 60):

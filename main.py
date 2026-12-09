@@ -31,9 +31,8 @@ FPS = 120
 clock = pygame.time.Clock()
 testTile = t.Tile("test",0)
 print(testTile.rotation, testTile.tile_type)
-Tile_bought = False
 dragging = False
-tile_type = "path"
+bought_tile = None
 while gs.game_running:                                      
     screen.fill(WHITE)
     for event in pygame.event.get():                                                                    # Basic Keyboard and mouse Functions
@@ -42,13 +41,11 @@ while gs.game_running:
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             gs.game_running = False
         if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:                                # Buy tile          
-            if gs.Money >= 100 and not Tile_bought:
-                Tile_bought = True
+            if gs.Money >= 100 and not bought_tile:
+                bought_tile = t.Tile("path",0)
                 gs.Money -= 100
-                tile_type = "path"
-        if Tile_bought and event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:               # Sell tile
-            Tile_bought = False
-            tile_type = "path"
+        if bought_tile != None and event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:               # Sell tile
+            bought_tile = None
             gs.Money += 100
         if event.type == pygame.KEYDOWN and event.key == pygame.K_r:                                    # Reset game
             gs.Tiles_Open = [[0,0],[1,1]]
@@ -58,8 +55,8 @@ while gs.game_running:
             Tile_bought = False
         if event.type == pygame.KEYDOWN and event.key == pygame.K_m:                                    # Add money
             gs.Money += 1000
-        if Tile_bought and event.type == pygame.KEYDOWN and event.key == pygame.K_BACKSPACE:            # Sell tile
-            Tile_bought = False
+        if bought_tile != None and event.type == pygame.KEYDOWN and event.key == pygame.K_BACKSPACE:            # Sell tile
+            bought_tile = None
             gs.Money += 100
         if event.type == pygame.MOUSEWHEEL:                                                             # Zoom in/out
             if event.y > 0:
@@ -84,15 +81,14 @@ while gs.game_running:
             if event.button == 3:
                 dragging = False
         if event.type == pygame.KEYDOWN and event.key == pygame.K_1:                                        # Save game
-             if gs.Money >= 100 and not Tile_bought:
-                            Tile_bought = True
+             if gs.Money >= 100 and not bought_tile:
+                            bought_tile = t.Tile("grass",0)
                             gs.Money -= 100
-                            tile_type = "grass"
         if event.type == pygame.KEYDOWN and event.key == pygame.K_2:                                        # Save game
-                     if gs.Money >= 100 and not Tile_bought:
-                                    Tile_bought = True
+                     if gs.Money >= 100 and not bought_tile:
+                                    bought_tile = t.Tile("stone",0)
                                     gs.Money -= 100
-                                    tile_type = "stone"
+                                    
     keys = pygame.key.get_pressed()                                                                     # Move screen with arrow keys
     if keys[pygame.K_UP]:
         SCREEN_MID_Y += 5
@@ -111,35 +107,40 @@ while gs.game_running:
         start_x = aktuelle_x  # Start fuer den nachsten Durchlauf setzen weil es sonnst immer schneller wird
         start_y = aktuelle_y
 
-    # Draw open tiles
-    for i in gs.Tiles_Open:                                                                            # printing the tile position on screen
+
+    def draw_Tile(object):
         pos = tile_to_pixel(i[0],i[1],SCREEN_MID_X,SCREEN_MID_Y, gs.Zoom)
+        all_poses = calculate_hexagon_coordinates(pos[0],pos[1],gs.Zoom)
+        for b in range(6):
+            if gs.Tiles_Open[i].open_sides[b] == True:
+                marked_pos = all_poses[b],all_poses[(b+1)%6] # gleich noch vorher priuefen ob es in range ist und wenn nichty ist das dan am anfang
+                pygame.draw.line(screen, YELLOW, marked_pos[0], marked_pos[1], 5)
         if gs.Tiles_Open[i].tile_type == "stone":
             pygame.draw.polygon(screen, BLUE, calculate_hexagon_coordinates(pos[0],pos[1],gs.Zoom),3)
-            all_poses = calculate_hexagon_coordinates(pos[0],pos[1],gs.Zoom)
-            for b in range(6):
-                if gs.Tiles_Open[i].open_sides[b] == True:
-                    marked_pos = all_poses[b],all_poses[(b+1)%6] # gleich noch vorher priuefen ob es in range ist und wenn nichty ist das dan am anfang
-                    pygame.draw.line(screen, YELLOW, marked_pos[0], marked_pos[1], 5)
-        elif gs.Tiles_Open[i].tile_type == "grass":
+        if gs.Tiles_Open[i].tile_type == "grass":
             pygame.draw.polygon(screen, GREEN, calculate_hexagon_coordinates(pos[0],pos[1],gs.Zoom),3)
-        elif gs.Tiles_Open[i].tile_type == "path":
+        if gs.Tiles_Open[i].tile_type == "path":
             pygame.draw.polygon(screen, BLACK, calculate_hexagon_coordinates(pos[0],pos[1],gs.Zoom),3)
+
+    # Draw open tiles
+    for i in gs.Tiles_Open:                                                                            # printing the tile position on screen
+        draw_Tile(gs.Tiles_Open[i])
+        pos = tile_to_pixel(i[0],i[1],SCREEN_MID_X,SCREEN_MID_Y, gs.Zoom)
         text_surface = MAIN_FONT.render(f"{i[0]},{i[1]}", True, BLACK)
         text_rect = text_surface.get_rect(center=(pos[0], pos[1]))
         screen.blit(text_surface, text_rect)
 
     # Tile Snapping
-    if Tile_bought:
+    if bought_tile != None:
         temp = get_exact_tile_pos(gs.Tiles_Surrounding, SCREEN_MID_X, SCREEN_MID_Y, pygame.mouse.get_pos(), gs.Zoom)
         if temp != None and temp in gs.Tiles_Surrounding and temp not in gs.Tiles_Open: 
             pos = tile_to_pixel(temp[0],temp[1],SCREEN_MID_X,SCREEN_MID_Y, gs.Zoom)
             pygame.draw.polygon(screen, RED, calculate_hexagon_coordinates(pos[0],pos[1],gs.Zoom),2)
-            if pygame.mouse.get_pressed()[0] and Tile_bought:
+            if pygame.mouse.get_pressed()[0] and bought_tile != None:
                 pygame.draw.polygon(screen, GREEN, calculate_hexagon_coordinates(pos[0],pos[1],gs.Zoom),2)
-                gs.Tiles_Open[temp]= t.Tile(tile_type,0)
+                gs.Tiles_Open[temp]= bought_tile
                 gs.Tiles_Surrounding =  create_surrounding_tile_list(gs.Tiles_Open)
-                Tile_bought = False
+                bought_tile = None
         else:
             if get_exact_tile_pos(gs.Tiles_Open, SCREEN_MID_X, SCREEN_MID_Y, pygame.mouse.get_pos(), gs.Zoom) == None:
                 pygame.draw.polygon(screen, GRAY, calculate_hexagon_coordinates(pygame.mouse.get_pos()[0],pygame.mouse.get_pos()[1],gs.Zoom),2)
