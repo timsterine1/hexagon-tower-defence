@@ -100,11 +100,14 @@ while gs.game_running:
                         if bought_tile == None:
                             gs.Money -= 100
                         bought_tile = t.Tile("stone",0)
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_q:                                        
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_q:                                    # Rotate tile
             if bought_tile != None:
-                bought_tile.rotation += 60
-                bought_tile.switch_open_sides(60)
-                                    
+                bought_tile.rotate(60)
+
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_o:                                    # Open side of tile
+            if bought_tile != None:                                        
+                bought_tile.open_sides = [True,False,False,False,False,False]
+
     keys = pygame.key.get_pressed()                                                                     # Move screen with arrow keys
     if keys[pygame.K_UP]:
         SCREEN_MID_Y += 5

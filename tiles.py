@@ -4,7 +4,10 @@ class Tile:
         self.rotation = rotation
         self.open_sides = [False,False,False,False,False,False] 
                     
-    def switch_open_sides(self,rotation):
+    def rotate(self,rotation):
+        self.rotation += rotation
+        if self.rotation >= 360:
+            self.rotation -= 360
         for spin in range (rotation // 60):
             last_State = self.open_sides[-1]
             self.open_sides.pop()
