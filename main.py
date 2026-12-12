@@ -40,6 +40,18 @@ def draw_Tile(object,pos):
             if object.open_sides[b] == True:
                 marked_pos = all_poses[b],all_poses[(b+1)%6]
                 pygame.draw.line(screen, YELLOW, marked_pos[0], marked_pos[1], 5)
+def can_place(object,object_pos):
+    aenderung = [(0,-2),(1,-1),(1,1),(0,2),(-1,1),(-1,-1)]
+    x, y = object_pos 
+    richtung = 0
+    for dx, dy in aenderung:
+        compared_object = (x+dx, y + dy)
+        if compared_object in gs.Tiles_Open:
+            if gs.Tiles_Open[compared_object].open_sides[(richtung + 3) % 6] != object.open_sides[richtung]:
+                return False
+        richtung += 1
+    return True    
+
 
 clock = pygame.time.Clock()
 dragging = False
@@ -106,7 +118,7 @@ while gs.game_running:
 
         if event.type == pygame.KEYDOWN and event.key == pygame.K_o:                                    # Open side of tile
             if bought_tile != None:                                        
-                bought_tile.open_sides = [True,False,False,False,False,False]
+                bought_tile.open_sides[0] = True
 
     keys = pygame.key.get_pressed()                                                                     # Move screen with arrow keys
     if keys[pygame.K_UP]:
@@ -140,7 +152,7 @@ while gs.game_running:
         if temp != None and temp in gs.Tiles_Surrounding and temp not in gs.Tiles_Open: 
             pos = tile_to_pixel(temp[0],temp[1],SCREEN_MID_X,SCREEN_MID_Y, gs.Zoom)
             draw_Tile(bought_tile,pos)
-            if pygame.mouse.get_pressed()[0] and bought_tile != None:
+            if pygame.mouse.get_pressed()[0] and bought_tile != None and can_place(bought_tile,temp):
                 gs.Tiles_Open[temp]= bought_tile
                 gs.Tiles_Surrounding =  create_surrounding_tile_list(gs.Tiles_Open)
                 bought_tile = None
