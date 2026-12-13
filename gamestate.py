@@ -11,5 +11,8 @@ Game_speed = 1
 Zoom = 1
 game_running = True
 
-Tiles_Open = {(0,0):t.Tile("path",0)}
+start_Tile = t.Tile("path",0)
+start_Tile.open_sides = [True,False,False,False,False,False] 
+
+Tiles_Open = {(0,0):start_Tile}
 Tiles_Surrounding =  create_surrounding_tile_list(Tiles_Open)

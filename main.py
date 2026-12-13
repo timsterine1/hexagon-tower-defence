@@ -68,7 +68,9 @@ while gs.game_running:
             bought_tile = None
             gs.Money += 100
         if event.type == pygame.KEYDOWN and event.key == pygame.K_r:                                    # Reset game
-            gs.Tiles_Open = {(0,0):t.Tile("path",0)}
+            start_Tile = t.Tile("path",0)
+            start_Tile.open_sides = [True,False,False,False,False,False] 
+            gs.Tiles_Open = {(0,0):start_Tile}
             gs.Tiles_Surrounding =  create_surrounding_tile_list(gs.Tiles_Open)
             gs.Money = 1000
             gs.Zoom = 1
@@ -102,16 +104,31 @@ while gs.game_running:
                 if bought_tile == None:
                     gs.Money -= 100
                 bought_tile = t.Tile("path",0)
+                bought_tile.open_sides = [True,False,False,True,False,False]
         if event.type == pygame.KEYDOWN and event.key == pygame.K_1:                                        
-             if gs.Money >= 100:
+            if gs.Money >= 100:
                 if bought_tile == None:
                     gs.Money -= 100
-                bought_tile = t.Tile("grass",0)
+                bought_tile = t.Tile("path",0)
+                bought_tile.open_sides = [True,False,True,False,False,False]
         if event.type == pygame.KEYDOWN and event.key == pygame.K_2:                                       
-                     if gs.Money >= 100:
-                        if bought_tile == None:
-                            gs.Money -= 100
-                        bought_tile = t.Tile("stone",0)
+            if gs.Money >= 100:
+                if bought_tile == None:
+                    gs.Money -= 100
+                bought_tile = t.Tile("path",0)
+                bought_tile.open_sides = bought_tile.open_sides = [True,False,True,False,True,False]
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_3:                                       
+            if gs.Money >= 100:
+                if bought_tile == None:
+                    gs.Money -= 100
+                bought_tile = t.Tile("path",0)
+                bought_tile.open_sides = bought_tile.open_sides = [True,True,False,True,False,False]
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_4:                                       
+            if gs.Money >= 100:
+                if bought_tile == None:
+                    gs.Money -= 100
+                bought_tile = t.Tile("path",0)
+                bought_tile.open_sides = bought_tile.open_sides = [True,False,False,True,False,True]
         if event.type == pygame.KEYDOWN and event.key == pygame.K_q:                                    # Rotate tile
             if bought_tile != None:
                 bought_tile.rotate(60)
@@ -142,9 +159,9 @@ while gs.game_running:
     for i in gs.Tiles_Open:                                                                            # printing the tile position on screen
         pos = tile_to_pixel(i[0],i[1],SCREEN_MID_X,SCREEN_MID_Y, gs.Zoom)
         draw_Tile(gs.Tiles_Open[i],pos)
-        text_surface = MAIN_FONT.render(f"{i[0]},{i[1]}", True, BLACK)
-        text_rect = text_surface.get_rect(center=(pos[0], pos[1]))
-        screen.blit(text_surface, text_rect)
+        #text_surface = MAIN_FONT.render(f"{i[0]},{i[1]}", True, BLACK)
+        #text_rect = text_surface.get_rect(center=(pos[0], pos[1]))
+        #screen.blit(text_surface, text_rect)
 
     # Tile Snapping
     if bought_tile != None:
