@@ -59,3 +59,22 @@ def create_surrounding_tile_list(open_tile_list: list)-> list:
 def tile_to_pixel(tilex,tiley,Screen_mid_x,Screen_mid_y, zoom: float)->tuple[float, float]:
     Tile_Lenghth = TILE_LENGTH * zoom
     return tilex * Tile_Lenghth * 1.5 + Screen_mid_x, tiley * Tile_Lenghth * math.sqrt(3) * 0.5 + Screen_mid_y
+
+def create_Enemy_Spawn_List(open_tile_list):
+    Enemy_spawn_list = []
+    for pos in open_tile_list:
+        Tile = open_tile_list[pos]
+        x,y = pos
+        if Tile.tile_type == "path":
+            temp_aenderung = [(0,-2),(1,-1),(1,1),(0,2),(-1,1),(-1,-1)]
+            aenderung = []
+            index = 0
+            for side in Tile.open_sides:
+                if side == True:
+                    aenderung.append(temp_aenderung[index])
+                index += 1
+            for dx, dy in aenderung:
+                compared_object = (x+dx, y + dy)
+                if compared_object not in open_tile_list and pos not in Enemy_spawn_list:
+                    Enemy_spawn_list.append(pos)
+    return Enemy_spawn_list

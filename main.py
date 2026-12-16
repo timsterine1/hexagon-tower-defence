@@ -19,6 +19,7 @@ START_SCREEN_MID_Y = SCREEN_MID_Y
 WHITE = (255, 255, 255)
 BLACK = (0, 0, 0)
 RED = (230, 60, 60)
+LIGHT_RED = (255, 150, 150)
 GREEN = (60, 180, 90)
 BLUE = (70, 120, 230)
 YELLOW = (245, 210, 60)
@@ -33,12 +34,13 @@ def draw_Tile(object,pos):
         variable_zoom = int(gs.Zoom * 4 )
         if variable_zoom < 1:
             variable_zoom = 1
+        if object.tile_type == "Base":
+            base_pos = calculate_hexagon_coordinates(pos[0],pos[1],gs.Zoom)
+            pygame.draw.polygon(screen, LIGHT_RED, base_pos)
         if object.tile_type == "stone":
             pygame.draw.polygon(screen, BLUE, all_poses,variable_zoom)
-           
         if object.tile_type == "grass":
             pygame.draw.polygon(screen, GREEN, all_poses,variable_zoom)
-           
         if object.tile_type == "path":
             pygame.draw.polygon(screen, BLACK, all_poses,variable_zoom)
         for b in range(6):
@@ -73,9 +75,7 @@ while gs.game_running:
             bought_tile = None
             gs.Money += 100
         if event.type == pygame.KEYDOWN and event.key == pygame.K_r:                                    # Reset game
-            start_Tile = t.Tile("path",0)
-            start_Tile.open_sides = [True,False,False,False,False,False] 
-            gs.Tiles_Open = {(0,0):start_Tile}
+            gs.Tiles_Open = {(0,0):t.Base()}
             gs.Tiles_Surrounding =  create_surrounding_tile_list(gs.Tiles_Open)
             gs.Money = 1000
             gs.Zoom = 1
@@ -183,6 +183,7 @@ while gs.game_running:
                 gs.Tiles_Open[temp]= bought_tile
                 gs.Tiles_Surrounding =  create_surrounding_tile_list(gs.Tiles_Open)
                 bought_tile = None
+                gs.Spawning_Tiles = create_Enemy_Spawn_List(gs.Tiles_Open)
         else:
             if get_exact_tile_pos(gs.Tiles_Open, SCREEN_MID_X, SCREEN_MID_Y, pygame.mouse.get_pos(), gs.Zoom) == None:
                 draw_Tile(bought_tile,pygame.mouse.get_pos())

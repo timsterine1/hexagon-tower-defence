@@ -12,4 +12,8 @@ class Tile:
             last_State = self.open_sides[-1]
             self.open_sides.pop()
             self.open_sides.insert(0,last_State)     # inser(index,content)
-            
+class Base():
+     def __init__(self):
+            self.tile_type = "Base"
+            self.open_sides = [True,False,False,False,False,False]
+            self.Lives = 100  
