@@ -29,17 +29,22 @@ GRAY = (130, 130, 130)
 FPS = 120
 
 def draw_Tile(object,pos):
-        all_poses = calculate_hexagon_coordinates(pos[0],pos[1],gs.Zoom)
+        all_poses = calculate_hexagon_coordinates(pos[0],pos[1],gs.Zoom * 0.985)
+        variable_zoom = int(gs.Zoom * 4 )
+        if variable_zoom < 1:
+            variable_zoom = 1
         if object.tile_type == "stone":
-            pygame.draw.polygon(screen, BLUE, all_poses,3)
+            pygame.draw.polygon(screen, BLUE, all_poses,variable_zoom)
+           
         if object.tile_type == "grass":
-            pygame.draw.polygon(screen, GREEN, all_poses,3)
+            pygame.draw.polygon(screen, GREEN, all_poses,variable_zoom)
+           
         if object.tile_type == "path":
-            pygame.draw.polygon(screen, BLACK, all_poses,3)
+            pygame.draw.polygon(screen, BLACK, all_poses,variable_zoom)
         for b in range(6):
             if object.open_sides[b] == True:
                 marked_pos = all_poses[b],all_poses[(b+1)%6]
-                pygame.draw.line(screen, YELLOW, marked_pos[0], marked_pos[1], 5)
+                pygame.draw.line(screen, YELLOW, marked_pos[0], marked_pos[1], variable_zoom)
 def can_place(object,object_pos):
     aenderung = [(0,-2),(1,-1),(1,1),(0,2),(-1,1),(-1,-1)]
     x, y = object_pos 
@@ -129,6 +134,11 @@ while gs.game_running:
                     gs.Money -= 100
                 bought_tile = t.Tile("path",0)
                 bought_tile.open_sides = bought_tile.open_sides = [True,False,False,True,False,True]
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_g:                                       
+            if gs.Money >= 100:
+                if bought_tile == None:
+                    gs.Money -= 100
+                bought_tile = t.Tile("grass",0)
         if event.type == pygame.KEYDOWN and event.key == pygame.K_q:                                    # Rotate tile
             if bought_tile != None:
                 bought_tile.rotate(60)
