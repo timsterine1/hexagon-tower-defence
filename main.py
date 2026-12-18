@@ -64,6 +64,7 @@ clock = pygame.time.Clock()
 dragging = False
 bought_tile = None
 rotate = False
+spawn_enemy = False
 while gs.game_running:                                      
     screen.fill(WHITE)
     for event in pygame.event.get():                                                                    # Basic Keyboard and mouse Functions
@@ -142,10 +143,14 @@ while gs.game_running:
         if event.type == pygame.KEYDOWN and event.key == pygame.K_q:                                    # Rotate tile
             if bought_tile != None:
                 bought_tile.rotate(60)
-
         if event.type == pygame.KEYDOWN and event.key == pygame.K_o:                                    # Open side of tile
             if bought_tile != None:                                        
                 bought_tile.open_sides[0] = True
+
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_s:                                    # Spawn enemy
+            spawn_enemy = True
+        if event.type == pygame.KEYUP and event.key == pygame.K_s:
+            spawn_enemy = False
 
     keys = pygame.key.get_pressed()                                                                     # Move screen with arrow keys
     if keys[pygame.K_UP]:
@@ -187,6 +192,11 @@ while gs.game_running:
         else:
             if get_exact_tile_pos(gs.Tiles_Open, SCREEN_MID_X, SCREEN_MID_Y, pygame.mouse.get_pos(), gs.Zoom) == None:
                 draw_Tile(bought_tile,pygame.mouse.get_pos())
+
+    if spawn_enemy:
+        for tile in gs.Spawning_Tiles:
+            pygame.draw.circle(screen, RED, tile_to_pixel(tile[0],tile[1],SCREEN_MID_X,SCREEN_MID_Y, gs.Zoom), 10 * gs.Zoom)
+
     text_surface = MAIN_FONT.render(f"money: {gs.Money}", True, BLACK)
     screen.blit(text_surface, (10, 10))
     pygame.display.flip()
