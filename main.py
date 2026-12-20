@@ -213,7 +213,7 @@ while gs.game_running:
     
     for enemy in gs.Enemy_list:
         en.calculate_next_tile(gs.Tiles_Open,enemy)
-
+        en.move_enemy(enemy)
     text_surface = MAIN_FONT.render(f"money: {gs.Money}", True, BLACK)
     screen.blit(text_surface, (10, 10))
     pygame.display.flip()
