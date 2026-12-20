@@ -1,4 +1,5 @@
 import gamestate as gs
+import hex_grid as he
 import random
 class Basic_Enemy:
     def __init__(self,spawn_point):
@@ -7,9 +8,22 @@ class Basic_Enemy:
         self.x_pos = spawn_point[0]  + random.uniform(-0.2, 0.2)
         self.y_pos = spawn_point[1]  + random.uniform(-0.3, 0.3)
         self.size = 10 * random.uniform(0.8, 1.2)
-        
-
+        self.current_tile = spawn_point
+        self.previous_tile = None
+        self.next_tile = None
 def spawn_enemy(spawn_tile):
     gs.Enemy_list.append(Basic_Enemy(spawn_tile))
+
+def calculate_next_tile(open_tile_list,enemy):
+    pass
+    aenderung = [(0,-2),(1,-1),(1,1),(0,2),(-1,1),(-1,-1)]
+    index = 0
+    for side in open_tile_list[enemy.current_tile].open_sides:
+        if side == True:
+            temp_next_tile = (enemy.current_tile[0]+aenderung[index][0],enemy.current_tile[1]+aenderung[index][1])
+            if temp_next_tile != enemy.previous_tile and temp_next_tile in open_tile_list:
+                enemy.next_tile = temp_next_tile 
+        index += 1
+
 def move_enemy(open_tile_list,enemy):
     enemy.x_pos += enemy.speed                

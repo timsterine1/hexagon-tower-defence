@@ -160,7 +160,8 @@ while gs.game_running:
                 gs.Enemy_list.append(en.Basic_Enemy(gs.Spawning_Tiles[random.randint(0, len(gs.Spawning_Tiles) - 1)]))
 
         if event.type == pygame.KEYDOWN and event.key == pygame.K_p:
-            print(gs.Spawning_Tiles)                                    
+            for enemy in gs.Enemy_list:
+                print(enemy.next_tile)
 
         if event.type == pygame.KEYDOWN and event.key == pygame.K_w:
             for enemy in range(len(gs.Enemy_list)):
@@ -210,6 +211,8 @@ while gs.game_running:
     for enemy in gs.Enemy_list:
         draw_enemy(enemy)    
     
+    for enemy in gs.Enemy_list:
+        en.calculate_next_tile(gs.Tiles_Open,enemy)
 
     text_surface = MAIN_FONT.render(f"money: {gs.Money}", True, BLACK)
     screen.blit(text_surface, (10, 10))
