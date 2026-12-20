@@ -1,6 +1,7 @@
 import gamestate as gs
 import hex_grid as he
 import random
+import math
 class Basic_Enemy:
     def __init__(self,spawn_point):
         self.health = 100
@@ -17,7 +18,6 @@ def spawn_enemy(spawn_tile):
     gs.Enemy_list.append(Basic_Enemy(spawn_tile))
 
 def calculate_next_tile(open_tile_list,enemy):
-    pass
     aenderung = [(0,-2),(1,-1),(1,1),(0,2),(-1,1),(-1,-1)]
     index = 0
     for side in open_tile_list[enemy.current_tile].open_sides:
@@ -28,17 +28,37 @@ def calculate_next_tile(open_tile_list,enemy):
         index += 1
 
 def move_enemy(enemy):
-    pass
+    if abs(enemy.x_pos) < 1 and abs(enemy.y_pos) < 1:
+        gs.Enemy_list.remove(enemy)
+    else:
+        end_x_pos = enemy.next_tile[0] + enemy.random_x_offset
+        end_y_pos = enemy.next_tile[1] + enemy.random_y_offset
+        x_right = False
+        y_right = False
+        dx = abs(end_x_pos - enemy.x_pos)
+        dy = abs(end_y_pos - enemy.y_pos)
+        distance = math.sqrt(dx**2 + dy**2)                              
+        if dx > enemy.speed:
+            if end_x_pos > enemy.x_pos:
+                enemy.x_pos += enemy.speed * (dx / distance)       
+            elif end_x_pos < enemy.x_pos:
+                enemy.x_pos -= enemy.speed * (dx / distance)
+        else:
+            enemy.x_pos = end_x_pos
+            x_right = True
 
-    end_x_pos = enemy.next_tile[0] + enemy.random_x_offset
-    end_y_pos = enemy.next_tile[1] + enemy.random_y_offset
+        if dy > enemy.speed:   
+            if end_y_pos > enemy.y_pos:
+                enemy.y_pos += enemy.speed  * (dy / distance)       
+            elif end_y_pos < enemy.y_pos:
+                enemy.y_pos -= enemy.speed * (dy / distance)
+        else:
+            enemy.y_pos = end_y_pos
+            y_right = True
 
-    if end_x_pos > enemy.x_pos:
-        enemy.x_pos += enemy.speed         
-    elif end_x_pos < enemy.x_pos:
-        enemy.x_pos -= enemy.speed
+        if x_right == True and y_right == True:
+            enemy.previous_tile = enemy.current_tile
+            enemy.current_tile = enemy.next_tile
+            calculate_next_tile(gs.Tiles_Open,enemy)
 
-    if end_y_pos > enemy.y_pos:
-        enemy.y_pos += enemy.speed         
-    elif end_y_pos < enemy.y_pos:
-        enemy.y_pos -= enemy.speed
+        
