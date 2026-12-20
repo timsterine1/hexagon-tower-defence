@@ -15,5 +15,5 @@ game_running = True
 
 Tiles_Open = {(0,0):t.Base()}
 Tiles_Surrounding =  create_surrounding_tile_list(Tiles_Open)
-Spawning_Tiles = create_surrounding_tile_list(Tiles_Open)
+Spawning_Tiles = []
 Enemy_list = []

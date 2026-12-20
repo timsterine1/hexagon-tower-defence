@@ -155,8 +155,9 @@ while gs.game_running:
             if bought_tile != None:                                        
                 bought_tile.open_sides[0] = True
 
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_s:                                    # Spawn enemy
-            gs.Enemy_list.append(en.Basic_Enemy(gs.Spawning_Tiles[random.randint(0, len(gs.Spawning_Tiles) - 1)]))
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_s:
+            if gs.Spawning_Tiles:                                                          # Spawn enemy
+                gs.Enemy_list.append(en.Basic_Enemy(gs.Spawning_Tiles[random.randint(0, len(gs.Spawning_Tiles) - 1)]))
 
         if event.type == pygame.KEYDOWN and event.key == pygame.K_p:
             print(gs.Spawning_Tiles)                                    
