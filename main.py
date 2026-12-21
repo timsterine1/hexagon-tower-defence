@@ -10,7 +10,8 @@ import random
 pygame.init()
 pygame.font.init()
 pygame.display.set_caption("Hexagon Tower Defence")
-screen = pygame.display.set_mode((800, 800))
+screen = pygame.display.set_mode((1200, 1200))
+straight_path = pygame.image.load("assets/straight_path.png").convert_alpha()
 MAIN_FONT_SIZE = 20 
 MAIN_FONT = pygame.font.SysFont("Arial", MAIN_FONT_SIZE)
 def main_setup():
@@ -35,7 +36,7 @@ GRAY = (130, 130, 130)
 FPS = 120
 
 def draw_Tile(object,pos):
-        all_poses = calculate_hexagon_coordinates(pos[0],pos[1],gs.Zoom * 0.985)
+        all_poses = calculate_hexagon_coordinates(pos[0],pos[1],gs.Zoom)
         variable_zoom = int(gs.Zoom * 4 )
         if variable_zoom < 1:
             variable_zoom = 1
@@ -45,13 +46,11 @@ def draw_Tile(object,pos):
         if object.tile_type == "stone":
             pygame.draw.polygon(screen, BLUE, all_poses,variable_zoom)
         if object.tile_type == "grass":
-            pygame.draw.polygon(screen, GREEN, all_poses,variable_zoom)
+            pygame.draw.polygon(screen, GREEN, all_poses,1)
         if object.tile_type == "path":
-            pygame.draw.polygon(screen, BLACK, all_poses,variable_zoom)
-        for b in range(6):
-            if object.open_sides[b] == True:
-                marked_pos = all_poses[b],all_poses[(b+1)%6]
-                pygame.draw.line(screen, YELLOW, marked_pos[0], marked_pos[1], variable_zoom)
+            straight_path_scaled = pygame.transform.smoothscale(straight_path, (int(TILE_LENGTH * 2.22 * gs.Zoom), int(TILE_LENGTH * 2.2 * gs.Zoom)))
+            straight_path_rotated = pygame.transform.rotate(straight_path_scaled, -object.rotation)
+            screen.blit(straight_path_rotated, straight_path_rotated.get_rect(center=(pos)))
 def draw_enemy(enemy):
     pygame.draw.circle(screen, RED, tile_to_pixel(enemy.x_pos, enemy.y_pos, SCREEN_MID_X, SCREEN_MID_Y, gs.Zoom), enemy.size * gs.Zoom)
 def can_place(object,object_pos):

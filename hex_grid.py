@@ -2,8 +2,6 @@ import math
 
 TILE_LENGTH = 90 
 
-
-
 def calculate_hexagon_coordinates(x_pos: float, y_pos: float , zoom: float)-> list:
     coordinates = [] #x,y
     Tile_Lenghth = TILE_LENGTH * zoom
