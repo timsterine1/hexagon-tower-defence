@@ -11,13 +11,15 @@ pygame.init()
 pygame.font.init()
 pygame.display.set_caption("Hexagon Tower Defence")
 screen = pygame.display.set_mode((800, 800))
-
 MAIN_FONT_SIZE = 20 
 MAIN_FONT = pygame.font.SysFont("Arial", MAIN_FONT_SIZE)
-SCREEN_MID_X = screen.get_width() // 2
-SCREEN_MID_Y = screen.get_height() // 2
-START_SCREEN_MID_X = SCREEN_MID_X
-START_SCREEN_MID_Y = SCREEN_MID_Y
+def main_setup():
+    global SCREEN_MID_X,SCREEN_MID_Y,START_SCREEN_MID_X,START_SCREEN_MID_Y
+    SCREEN_MID_X = screen.get_width() // 2
+    SCREEN_MID_Y = screen.get_height() // 2
+    START_SCREEN_MID_X = SCREEN_MID_X
+    START_SCREEN_MID_Y = SCREEN_MID_Y
+main_setup()
 
 WHITE = (255, 255, 255)
 BLACK = (0, 0, 0)
@@ -52,7 +54,6 @@ def draw_Tile(object,pos):
                 pygame.draw.line(screen, YELLOW, marked_pos[0], marked_pos[1], variable_zoom)
 def draw_enemy(enemy):
     pygame.draw.circle(screen, RED, tile_to_pixel(enemy.x_pos, enemy.y_pos, SCREEN_MID_X, SCREEN_MID_Y, gs.Zoom), enemy.size * gs.Zoom)
-
 def can_place(object,object_pos):
     aenderung = [(0,-2),(1,-1),(1,1),(0,2),(-1,1),(-1,-1)]
     x, y = object_pos 
@@ -64,7 +65,11 @@ def can_place(object,object_pos):
                 return False
         richtung += 1
     return True    
-
+def reset_game():
+    main_setup()
+    gs.gamestate_setup()
+    bought_tile = None 
+    dragging = False
 
 clock = pygame.time.Clock()
 dragging = False
@@ -78,22 +83,14 @@ while gs.game_running:
             gs.game_running = False
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             gs.game_running = False
-        if bought_tile != None and event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:               # Sell tile
+        if bought_tile != None and event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:       # Sell tile
             bought_tile = None
             gs.Money += 100
         if event.type == pygame.KEYDOWN and event.key == pygame.K_r:                                    # Reset game
-            gs.Tiles_Open = {(0,0):t.Base()}
-            gs.Tiles_Surrounding =  create_surrounding_tile_list(gs.Tiles_Open)
-            gs.Money = 1000
-            gs.Zoom = 1
-            bought_tile = None
-            SCREEN_MID_X = START_SCREEN_MID_X
-            SCREEN_MID_Y = START_SCREEN_MID_Y
-            gs.Enemy_list = []
-            gs.Spawning_Tiles=  create_Enemy_Spawn_List(gs.Tiles_Open)
+            reset_game()
         if event.type == pygame.KEYDOWN and event.key == pygame.K_m:                                    # Add money
             gs.Money += 1000
-        if bought_tile != None and event.type == pygame.KEYDOWN and event.key == pygame.K_BACKSPACE:            # Sell tile
+        if bought_tile != None and event.type == pygame.KEYDOWN and event.key == pygame.K_BACKSPACE:    # Sell tile
             bought_tile = None
             gs.Money += 100
         
@@ -155,18 +152,10 @@ while gs.game_running:
             if bought_tile != None:                                        
                 bought_tile.open_sides[0] = True
 
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_s:
-            if gs.Spawning_Tiles:                                                          # Spawn enemy
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_s:                                    # Spawn enemy
+            if gs.Spawning_Tiles:                                                          
                 gs.Enemy_list.append(en.Basic_Enemy(gs.Spawning_Tiles[random.randint(0, len(gs.Spawning_Tiles) - 1)]))
-
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_p:
-            for enemy in gs.Enemy_list:
-                print(enemy.next_tile)
-
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_w:
-            for enemy in range(len(gs.Enemy_list)):
-                en.move_enemy(gs.Tiles_Open,gs.Enemy_list[enemy])
-
+    #region arrow window movement
     keys = pygame.key.get_pressed()                                                                     # Move screen with arrow keys
     if keys[pygame.K_UP]:
         SCREEN_MID_Y += 5
@@ -176,7 +165,8 @@ while gs.game_running:
         SCREEN_MID_X += 5
     if keys[pygame.K_RIGHT]:
         SCREEN_MID_X -= 5
-
+    #endregion
+    
     if dragging == True:                                                                                # Move screen with right click
         aktuelle_x = pygame.mouse.get_pos()[0]
         aktuelle_y = pygame.mouse.get_pos()[1]
@@ -208,13 +198,19 @@ while gs.game_running:
             if get_exact_tile_pos(gs.Tiles_Open, SCREEN_MID_X, SCREEN_MID_Y, pygame.mouse.get_pos(), gs.Zoom) == None:
                 draw_Tile(bought_tile,pygame.mouse.get_pos())
 
+    # region enemy movement and death
     for enemy in gs.Enemy_list:
         draw_enemy(enemy)    
-    
-    for enemy in gs.Enemy_list:
+
+    for enemy in gs.Enemy_list[:]:
         en.calculate_next_tile(gs.Tiles_Open,enemy)
         en.move_enemy(enemy)
-    text_surface = MAIN_FONT.render(f"money: {gs.Money}", True, BLACK)
+        if enemy.reached_base:
+            gs.Enemy_list.remove(enemy)
+        en.clean_up(enemy)
+    #endregion
+    
+    text_surface = MAIN_FONT.render(f"money: {gs.Money} Lives {gs.Lives}", True, BLACK)
     screen.blit(text_surface, (10, 10))
     pygame.display.flip()
     clock.tick(FPS)

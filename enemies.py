@@ -6,6 +6,8 @@ class Basic_Enemy:
     def __init__(self,spawn_point):
         self.health = 100
         self.speed = 0.01
+        self.damage = 5
+        self.reached_base = False
         self.random_x_offset = random.uniform(-0.2, 0.2)
         self.random_y_offset = random.uniform(-0.3, 0.3)
         self.x_pos = spawn_point[0]  + self.random_x_offset
@@ -29,7 +31,7 @@ def calculate_next_tile(open_tile_list,enemy):
 
 def move_enemy(enemy):
     if abs(enemy.x_pos) < 1 and abs(enemy.y_pos) < 1:
-        gs.Enemy_list.remove(enemy)
+        enemy.reached_base = True
     else:
         end_x_pos = enemy.next_tile[0] + enemy.random_x_offset
         end_y_pos = enemy.next_tile[1] + enemy.random_y_offset
@@ -60,5 +62,9 @@ def move_enemy(enemy):
             enemy.previous_tile = enemy.current_tile
             enemy.current_tile = enemy.next_tile
             calculate_next_tile(gs.Tiles_Open,enemy)
-
-        
+def clean_up(enemy):
+    if enemy.reached_base == True:
+        gs.Lives -= enemy.damage
+        if gs.Lives < 0:
+            gs.Game_over = True
+    

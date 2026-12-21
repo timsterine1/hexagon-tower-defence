@@ -16,4 +16,4 @@ class Base():
      def __init__(self):
             self.tile_type = "Base"
             self.open_sides = [True,False,False,False,False,False]
-            self.Lives = 100  
+            
