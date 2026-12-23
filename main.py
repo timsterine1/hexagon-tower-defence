@@ -11,7 +11,18 @@ pygame.init()
 pygame.font.init()
 pygame.display.set_caption("Hexagon Tower Defence")
 screen = pygame.display.set_mode((1200, 1200))
-straight_path = pygame.image.load("assets/straight_path.png").convert_alpha()
+def convert_images():
+    path_images = {
+        "straight_path": pygame.image.load("assets/straight_path.png").convert_alpha(),
+        "x_path": pygame.image.load("assets/x_path.png").convert_alpha(),
+        "y_path": pygame.image.load("assets/y_path.png").convert_alpha(),
+        "t_path": pygame.image.load("assets/t_path.png").convert_alpha(),
+        "l_path": pygame.image.load("assets/l_path.png").convert_alpha(),
+        "edge_path": pygame.image.load("assets/edge_path.png").convert_alpha()
+    }
+    return path_images
+path_images = convert_images()
+
 MAIN_FONT_SIZE = 20 
 MAIN_FONT = pygame.font.SysFont("Arial", MAIN_FONT_SIZE)
 def main_setup():
@@ -48,9 +59,9 @@ def draw_Tile(object,pos):
         if object.tile_type == "grass":
             pygame.draw.polygon(screen, GREEN, all_poses,1)
         if object.tile_type == "path":
-            straight_path_scaled = pygame.transform.smoothscale(straight_path, (int(TILE_LENGTH * 2.22 * gs.Zoom), int(TILE_LENGTH * 2.2 * gs.Zoom)))
-            straight_path_rotated = pygame.transform.rotate(straight_path_scaled, -object.rotation)
-            screen.blit(straight_path_rotated, straight_path_rotated.get_rect(center=(pos)))
+            exact_path = pygame.transform.smoothscale(path_images[object.shape], (int(TILE_LENGTH * 2.22 * gs.Zoom), int(TILE_LENGTH * 2.2 * gs.Zoom)))
+            exact_path_rotated = pygame.transform.rotate(exact_path, -object.rotation)
+            screen.blit(exact_path_rotated, exact_path_rotated.get_rect(center=(pos)))
 def draw_enemy(enemy):
     pygame.draw.circle(screen, RED, tile_to_pixel(enemy.x_pos, enemy.y_pos, SCREEN_MID_X, SCREEN_MID_Y, gs.Zoom), enemy.size * gs.Zoom)
 def can_place(object,object_pos):
@@ -113,33 +124,33 @@ while gs.game_running:
             if gs.Money >= 100:
                 if bought_tile == None:
                     gs.Money -= 100
-                bought_tile = t.Tile("path",0)
-                bought_tile.open_sides = [True,False,False,True,False,False]
+                bought_tile = t.Tile("path",0,"straight_path")
         if event.type == pygame.KEYDOWN and event.key == pygame.K_1:                                        
             if gs.Money >= 100:
                 if bought_tile == None:
                     gs.Money -= 100
-                bought_tile = t.Tile("path",0)
-                bought_tile.open_sides = [True,False,True,False,False,False]
+                bought_tile = t.Tile("path",0,"edge_path")
         if event.type == pygame.KEYDOWN and event.key == pygame.K_2:                                       
             if gs.Money >= 100:
                 if bought_tile == None:
                     gs.Money -= 100
-                bought_tile = t.Tile("path",0)
-                bought_tile.open_sides = bought_tile.open_sides = [True,False,True,False,True,False]
+                bought_tile = t.Tile("path",0,"y_path")
         if event.type == pygame.KEYDOWN and event.key == pygame.K_3:                                       
             if gs.Money >= 100:
                 if bought_tile == None:
                     gs.Money -= 100
-                bought_tile = t.Tile("path",0)
-                bought_tile.open_sides = bought_tile.open_sides = [True,True,False,True,False,False]
+                bought_tile = t.Tile("path",0,"t_path")
         if event.type == pygame.KEYDOWN and event.key == pygame.K_4:                                       
             if gs.Money >= 100:
                 if bought_tile == None:
                     gs.Money -= 100
-                bought_tile = t.Tile("path",0)
-                bought_tile.open_sides = bought_tile.open_sides = [True,False,False,True,False,True]
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_g:                                       
+                bought_tile = t.Tile("path",0,"l_path")
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_5:                                       
+            if gs.Money >= 100:
+                if bought_tile == None:
+                    gs.Money -= 100
+                bought_tile = t.Tile("path",0,"x_path")
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_g:                                                
             if gs.Money >= 100:
                 if bought_tile == None:
                     gs.Money -= 100
