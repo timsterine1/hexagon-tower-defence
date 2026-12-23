@@ -22,7 +22,7 @@ def convert_images():
     }
     return path_images
 path_images = convert_images()
-
+image_cache = {}
 MAIN_FONT_SIZE = 20 
 MAIN_FONT = pygame.font.SysFont("Arial", MAIN_FONT_SIZE)
 def main_setup():
@@ -59,9 +59,12 @@ def draw_Tile(object,pos):
         if object.tile_type == "grass":
             pygame.draw.polygon(screen, GREEN, all_poses,1)
         if object.tile_type == "path":
-            exact_path = pygame.transform.smoothscale(path_images[object.shape], (int(TILE_LENGTH * 2.22 * gs.Zoom), int(TILE_LENGTH * 2.2 * gs.Zoom)))
-            exact_path_rotated = pygame.transform.rotate(exact_path, -object.rotation)
-            screen.blit(exact_path_rotated, exact_path_rotated.get_rect(center=(pos)))
+            KEY = (object.shape, object.rotation, round(gs.Zoom, 2))
+            if KEY not in image_cache:
+                exact_path = pygame.transform.smoothscale(path_images[object.shape], (int(TILE_LENGTH * 2.22 * gs.Zoom), int(TILE_LENGTH * 2.2 * gs.Zoom)))
+                exact_path_rotated = pygame.transform.rotate(exact_path, -object.rotation)
+                image_cache[KEY] = exact_path_rotated
+            screen.blit(image_cache[KEY], image_cache[KEY].get_rect(center=(pos)))
 def draw_enemy(enemy):
     pygame.draw.circle(screen, RED, tile_to_pixel(enemy.x_pos, enemy.y_pos, SCREEN_MID_X, SCREEN_MID_Y, gs.Zoom), enemy.size * gs.Zoom)
 def can_place(object,object_pos):
