@@ -1,8 +1,15 @@
 class Tile:
-    def __init__(self,tile_type,rotation,):
+    def __init__(self,tile_type,rotation,shape=None):
         self.tile_type = tile_type
         self.rotation = rotation
-        self.open_sides = [False,False,False,False,False,False] 
+        Path_types = {"edge": [True,False,True,False,False,False], "x": [True,True,False,True,True,False], 
+                    "T": [True,True,False,True,False,True], "L": [True,False,True,True,False,False], 
+                    "Straight": [True,False,False,True,False,False], "Y": [True,False,True,False,True,False]} 
+        self.shape = shape
+        if shape:
+            self.open_sides = Path_types[shape]
+        else:
+            self.open_sides = [False,False,False,False,False,False] 
                     
     def rotate(self,rotation):
         self.rotation += rotation
@@ -11,7 +18,7 @@ class Tile:
         for spin in range (rotation // 60):
             last_State = self.open_sides[-1]
             self.open_sides.pop()
-            self.open_sides.insert(0,last_State)     # inser(index,content)
+            self.open_sides.insert(0,last_State)     # inser(index,content)   
 class Base():
      def __init__(self):
             self.tile_type = "Base"
