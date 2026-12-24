@@ -164,10 +164,12 @@ while gs.game_running:
         if event.type == pygame.KEYDOWN and event.key == pygame.K_o:                                    # Open side of tile
             if bought_tile != None:                                        
                 bought_tile.open_sides[0] = True
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_k: 
+            en.kill_enemy_with_mouse(pygame.mouse.get_pos(),gs.Enemy_list,SCREEN_MID_X,SCREEN_MID_Y,gs.Zoom) 
+                            
 
         if event.type == pygame.KEYDOWN and event.key == pygame.K_s:                                    # Spawn enemy
-            if gs.Spawning_Tiles:                                                          
-                gs.Enemy_list.append(en.Basic_Enemy(gs.Spawning_Tiles[random.randint(0, len(gs.Spawning_Tiles) - 1)]))
+            spawn_enemy = not spawn_enemy
     #region arrow window movement
     keys = pygame.key.get_pressed()                                                                     # Move screen with arrow keys
     if keys[pygame.K_UP]:
@@ -179,7 +181,6 @@ while gs.game_running:
     if keys[pygame.K_RIGHT]:
         SCREEN_MID_X -= 5
     #endregion
-    
     if dragging == True:                                                                                # Move screen with right click
         aktuelle_x = pygame.mouse.get_pos()[0]
         aktuelle_y = pygame.mouse.get_pos()[1]
@@ -222,7 +223,8 @@ while gs.game_running:
             gs.Enemy_list.remove(enemy)
         en.clean_up(enemy)
     #endregion
-    
+    if gs.Spawning_Tiles and random.randint(0, 100) < 5 and spawn_enemy == True:                                    
+        gs.Enemy_list.append(en.Basic_Enemy(gs.Spawning_Tiles[random.randint(0, len(gs.Spawning_Tiles) - 1)]))
     text_surface = MAIN_FONT.render(f"money: {gs.Money} Lives {gs.Lives}", True, BLACK)
     screen.blit(text_surface, (10, 10))
     pygame.display.flip()

@@ -7,12 +7,15 @@ class Basic_Enemy:
         self.health = 100
         self.speed = 0.01
         self.damage = 5
+        self.reward = 5
+
+        self.size = 10 * random.uniform(0.8, 1.2)
         self.reached_base = False
+
         self.random_x_offset = random.uniform(-0.2, 0.2)
         self.random_y_offset = random.uniform(-0.3, 0.3)
         self.x_pos = spawn_point[0]  + self.random_x_offset
         self.y_pos = spawn_point[1]  + self.random_y_offset
-        self.size = 10 * random.uniform(0.8, 1.2)
         self.current_tile = spawn_point
         self.previous_tile = None
         self.next_tile = None
@@ -67,4 +70,13 @@ def clean_up(enemy):
         gs.Lives -= enemy.damage
         if gs.Lives < 0:
             gs.Game_over = True
+    if enemy.health <= 0:
+        gs.Money += enemy.reward
+        gs.Enemy_list.remove(enemy)
+def kill_enemy_with_mouse(mouse_pos,enemy_list,screen_mid_x,screen_mid_y,zoom):
+    for enemy in enemy_list:
+        enemy_x = he.tile_to_pixel(enemy.x_pos, enemy.x_pos, screen_mid_x, screen_mid_y, zoom)[0]
+        enemy_y = he.tile_to_pixel(enemy.y_pos, enemy.y_pos, screen_mid_x, screen_mid_y, zoom)[1]
+        if abs(mouse_pos[0] - enemy_x) <= 30*zoom and abs(mouse_pos[1] - enemy_y) <= 30*zoom:
+            enemy.health -= 200
     
