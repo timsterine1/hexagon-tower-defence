@@ -27,7 +27,8 @@ class Base():
         self.open_sides = [True,False,False,False,False,False]
         self.range = 5
         self.damage = 200
-    def use_slingshot(mouse_pos,mid_x,mid_y,zoom):
+        self.is_shooting = False
+    def calculate_slingshot_end_point(mouse_pos,mid_x,mid_y,zoom):
         base_pos = he.tile_to_pixel(0,0,mid_x,mid_y,zoom)
         if mouse_pos[0] > base_pos[0]:
             end_x = base_pos[0] - (mouse_pos[0] - base_pos[0])
@@ -39,4 +40,4 @@ class Base():
         else:
             end_y = base_pos[1] - (mouse_pos[1] - base_pos[1])
         return end_x,end_y
-        
+    
