@@ -18,7 +18,9 @@ class Basic_Enemy:
         self.y_pos = spawn_point[1]  + self.random_y_offset
         self.current_tile = spawn_point
         self.previous_tile = None
+        
         self.next_tile = None
+
 def spawn_enemy(spawn_tile):
     gs.Enemy_list.append(Basic_Enemy(spawn_tile))
 
@@ -65,6 +67,7 @@ def move_enemy(enemy):
             enemy.previous_tile = enemy.current_tile
             enemy.current_tile = enemy.next_tile
             calculate_next_tile(gs.Tiles_Open,enemy)
+
 def clean_up(enemy):
     if enemy.reached_base == True:
         gs.Lives -= enemy.damage
@@ -73,6 +76,7 @@ def clean_up(enemy):
     if enemy.health <= 0:
         gs.Money += enemy.reward
         gs.Enemy_list.remove(enemy)
+
 def kill_enemy_with_mouse(mouse_pos,enemy_list,screen_mid_x,screen_mid_y,zoom):
     for enemy in enemy_list:
         enemy_x = he.tile_to_pixel(enemy.x_pos, enemy.x_pos, screen_mid_x, screen_mid_y, zoom)[0]

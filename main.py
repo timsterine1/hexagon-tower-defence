@@ -222,9 +222,11 @@ while gs.game_running:
         if enemy.reached_base:
             gs.Enemy_list.remove(enemy)
         en.clean_up(enemy)
-    #endregion
     if gs.Spawning_Tiles and random.randint(0, 100) < 5 and spawn_enemy == True:                                    
         gs.Enemy_list.append(en.Basic_Enemy(gs.Spawning_Tiles[random.randint(0, len(gs.Spawning_Tiles) - 1)]))
+    #endregion
+
+    pygame.draw.circle(screen, RED, (t.Base.use_slingshot(pygame.mouse.get_pos(), SCREEN_MID_X, SCREEN_MID_Y, gs.Zoom)), 50)
     text_surface = MAIN_FONT.render(f"money: {gs.Money} Lives {gs.Lives}", True, BLACK)
     screen.blit(text_surface, (10, 10))
     pygame.display.flip()
