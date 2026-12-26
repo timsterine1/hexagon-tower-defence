@@ -6,7 +6,7 @@ import gamestate as gs
 import tiles as t
 import enemies as en
 import random
-
+import towers as tow
 pygame.init()
 pygame.font.init()
 pygame.display.set_caption("Hexagon Tower Defence")
@@ -106,7 +106,7 @@ dragging = False
 bought_tile = None
 rotate = False
 spawn_enemy = False
-
+test_farm = tow.Money_farm()
 while gs.game_running:                                      
     screen.fill(WHITE)
     for event in pygame.event.get():                                                                    # Basic Keyboard and mouse Functions
@@ -245,7 +245,10 @@ while gs.game_running:
     #endregion
 
     use_slingshot(gs.Enemy_list,pygame.mouse.get_pos(), SCREEN_MID_X, SCREEN_MID_Y, gs.Zoom)
-    
+
+    test_farm.produce_money()
+    print(test_farm.time_since_last_output)
+
     text_surface = MAIN_FONT.render(f"money: {gs.Money} Lives {gs.Lives}", True, BLACK)
     screen.blit(text_surface, (10, 10))
     pygame.display.flip()
