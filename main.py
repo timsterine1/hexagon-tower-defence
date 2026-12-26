@@ -84,16 +84,23 @@ def reset_game():
     bought_tile = None 
     dragging = False
 
-def use_slingshot(mouse_pos,mid_x,mid_y,zoom):
+def use_slingshot(enemy_list,mouse_pos,mid_x,mid_y,zoom):
     base = gs.Tiles_Open[(0,0)]
+    end_x, end_y = t.Base.calculate_slingshot_end_point(mouse_pos, mid_x, mid_y, zoom)
     if get_exact_tile_pos(gs.Tiles_Open, mid_x, mid_y, mouse_pos, zoom) == (0,0) and pygame.mouse.get_pressed()[0]:
         base.is_shooting = True
     if base.is_shooting and pygame.mouse.get_pressed()[0] == False:
         base.is_shooting = False
+        for enemy in enemy_list:
+            enemy_x = tile_to_pixel(enemy.x_pos, enemy.x_pos, mid_x, mid_y, zoom)[0]
+            enemy_y = tile_to_pixel(enemy.y_pos, enemy.y_pos, mid_x, mid_y, zoom)[1]
+            if abs(end_x - enemy_x) <= 40*zoom and abs(end_y - enemy_y) <= 40*zoom:
+                enemy.health -= 200
     if base.is_shooting:
-        end_x, end_y = t.Base.calculate_slingshot_end_point(mouse_pos, mid_x, mid_y, zoom)
         pygame.draw.line(screen, RED, (mid_x, mid_y), (end_x, end_y), 2)
         pygame.draw.circle(screen, RED, (end_x, end_y),40*gs.Zoom,2)
+
+
 clock = pygame.time.Clock()
 dragging = False
 bought_tile = None
@@ -237,7 +244,8 @@ while gs.game_running:
         gs.Enemy_list.append(en.Basic_Enemy(gs.Spawning_Tiles[random.randint(0, len(gs.Spawning_Tiles) - 1)]))
     #endregion
 
-    use_slingshot(pygame.mouse.get_pos(), SCREEN_MID_X, SCREEN_MID_Y, gs.Zoom)
+    use_slingshot(gs.Enemy_list,pygame.mouse.get_pos(), SCREEN_MID_X, SCREEN_MID_Y, gs.Zoom)
+    
     text_surface = MAIN_FONT.render(f"money: {gs.Money} Lives {gs.Lives}", True, BLACK)
     screen.blit(text_surface, (10, 10))
     pygame.display.flip()
