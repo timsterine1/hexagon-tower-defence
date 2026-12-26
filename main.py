@@ -58,6 +58,8 @@ def draw_Tile(object,pos):
             pygame.draw.polygon(screen, BLUE, all_poses,variable_zoom)
         if object.tile_type == "grass":
             pygame.draw.polygon(screen, GREEN, all_poses,1)
+        if object.tile_type == "Farm":
+            pygame.draw.polygon(screen, ORANGE, all_poses,variable_zoom)
         if object.tile_type == "path":
             KEY = (object.shape, object.rotation, round(gs.Zoom, 2))
             if KEY not in image_cache:
@@ -106,7 +108,7 @@ dragging = False
 bought_tile = None
 rotate = False
 spawn_enemy = False
-test_farm = tow.Money_farm()
+
 while gs.game_running:                                      
     screen.fill(WHITE)
     for event in pygame.event.get():                                                                    # Basic Keyboard and mouse Functions
@@ -182,6 +184,12 @@ while gs.game_running:
         if event.type == pygame.KEYDOWN and event.key == pygame.K_o:                                    # Open side of tile
             if bought_tile != None:                                        
                 bought_tile.open_sides[0] = True
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_f:
+            farm = tow.Money_farm()
+            if gs.Money >= farm.money_cost:
+                if bought_tile == None:
+                    gs.Money -= farm.money_cost
+                bought_tile = farm
         if event.type == pygame.KEYDOWN and event.key == pygame.K_k: 
             en.kill_enemy_with_mouse(pygame.mouse.get_pos(),gs.Enemy_list,SCREEN_MID_X,SCREEN_MID_Y,gs.Zoom) 
                             
@@ -222,6 +230,7 @@ while gs.game_running:
             pos = tile_to_pixel(temp[0],temp[1],SCREEN_MID_X,SCREEN_MID_Y, gs.Zoom)
             draw_Tile(bought_tile,pos)
             if pygame.mouse.get_pressed()[0] and bought_tile != None and can_place(bought_tile,temp):
+                bought_tile.is_placed = True
                 gs.Tiles_Open[temp]= bought_tile
                 gs.Tiles_Surrounding =  create_surrounding_tile_list(gs.Tiles_Open)
                 bought_tile = None
@@ -244,10 +253,15 @@ while gs.game_running:
         gs.Enemy_list.append(en.Basic_Enemy(gs.Spawning_Tiles[random.randint(0, len(gs.Spawning_Tiles) - 1)]))
     #endregion
 
+    # region base logic
     use_slingshot(gs.Enemy_list,pygame.mouse.get_pos(), SCREEN_MID_X, SCREEN_MID_Y, gs.Zoom)
-
-    test_farm.produce_money()
-    print(test_farm.time_since_last_output)
+    # endregion 
+    
+    # region farm logic
+    for tile in gs.Tiles_Open:
+        if gs.Tiles_Open[tile].tile_type == "Farm":
+            gs.Tiles_Open[tile].produce_money()
+    #endregion
 
     text_surface = MAIN_FONT.render(f"money: {gs.Money} Lives {gs.Lives}", True, BLACK)
     screen.blit(text_surface, (10, 10))

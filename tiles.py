@@ -3,6 +3,7 @@ class Tile:
     def __init__(self,tile_type,rotation,shape=None):
         self.tile_type = tile_type
         self.rotation = rotation
+        self.is_placed = False
         self.shape = shape
         Path_types = {"edge_path": [False,True,False,True,False,False], "x_path": [False,True,True,False,True,True], 
                     "t_path": [True,True,False,True,False,True], "l_path": [True,False,False,True,False,True], 
@@ -39,5 +40,4 @@ class Base():
             end_y = base_pos[1] - (mouse_pos[1] - base_pos[1])
         else:
             end_y = base_pos[1] - (mouse_pos[1] - base_pos[1])
-        return end_x,end_y
-    
+        return end_x,end_y    
